@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    # "docker" is the default label a Forgejo runner registers with.
+    # Change this if your runner uses a different label.
+    runs-on: docker
+    container:
+      # Node is needed for actions/checkout; Debian gives us apt for compilers.
+      image: node:22-bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends make gcc clang libc6-dev
+      - name: Build and run tests
+        run: make test CC=${{ matrix.compiler }}
